@@ -10,48 +10,71 @@ import type { EnvironmentalData } from '@/lib/types';
 import { mockHistoricData } from '@/lib/mock-data';
 
 export default function Dashboard() {
-  const [currentData, setCurrentData] = useState<EnvironmentalData>(
-    mockHistoricData[mockHistoricData.length - 1]
+  const [currentData, setCurrentData] = useState<EnvironmentalData | null>(
+    null
   );
   const [historicData, setHistoricData] =
     useState<EnvironmentalData[]>(mockHistoricData);
 
   useEffect(() => {
+    // Set initial data on client-side to avoid hydration mismatch
+    if (!currentData) {
+      setCurrentData(mockHistoricData[mockHistoricData.length - 1]);
+    }
+
     const interval = setInterval(() => {
-      const newTimestamp = new Date();
-      const newDataPoint: EnvironmentalData = {
-        aqi: Math.max(
-          10,
-          Math.min(250, currentData.aqi + Math.floor(Math.random() * 11) - 5)
-        ),
-        humidity: Math.max(
-          20,
-          Math.min(90, currentData.humidity + Math.floor(Math.random() * 5) - 2)
-        ),
-        moisture: Math.max(
-          10,
-          Math.min(60, currentData.moisture + Math.floor(Math.random() * 5) - 2)
-        ),
-        temperature:
-          Math.round(
-            (currentData.temperature + (Math.random() * 1 - 0.5)) * 10
-          ) / 10,
-        timestamp: newTimestamp.toISOString(),
-      };
+      // We need to use a function with setCurrentData to get the latest state
+      setCurrentData(prevData => {
+        if (!prevData) return null;
+        
+        const newTimestamp = new Date();
+        const newDataPoint: EnvironmentalData = {
+          aqi: Math.max(
+            10,
+            Math.min(250, prevData.aqi + Math.floor(Math.random() * 11) - 5)
+          ),
+          humidity: Math.max(
+            20,
+            Math.min(90, prevData.humidity + Math.floor(Math.random() * 5) - 2)
+          ),
+          moisture: Math.max(
+            10,
+            Math.min(60, prevData.moisture + Math.floor(Math.random() * 5) - 2)
+          ),
+          temperature:
+            Math.round(
+              (prevData.temperature + (Math.random() * 1 - 0.5)) * 10
+            ) / 10,
+          timestamp: newTimestamp.toISOString(),
+        };
 
-      setCurrentData(newDataPoint);
+        setHistoricData((prev) => {
+          const newHistory = [...prev, newDataPoint];
+          if (newHistory.length > 50) {
+            return newHistory.slice(newHistory.length - 50);
+          }
+          return newHistory;
+        });
 
-      setHistoricData((prev) => {
-        const newHistory = [...prev, newDataPoint];
-        if (newHistory.length > 50) {
-          return newHistory.slice(newHistory.length - 50);
-        }
-        return newHistory;
+        return newDataPoint;
       });
     }, 5000);
 
     return () => clearInterval(interval);
   }, [currentData]);
+
+  if (!currentData) {
+    return (
+       <div className="flex flex-col min-h-screen bg-background text-foreground font-body">
+        <Header />
+        <main className="flex-grow p-4 md:p-6 lg:p-8">
+          <div className="flex items-center justify-center h-full">
+            <p>Loading dashboard...</p>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground font-body">
