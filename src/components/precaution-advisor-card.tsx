@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useTransition, useEffect } from 'react';
+import React, { useState, useTransition, useEffect, useRef } from 'react';
 import {
   Card,
   CardContent,
@@ -17,17 +17,32 @@ interface PrecautionAdvisorCardProps {
   currentData: EnvironmentalData;
 }
 
+// Helper to check if the data has changed significantly
+function hasDataChangedSignificantly(
+  prevData: EnvironmentalData | null,
+  newData: EnvironmentalData
+) {
+  if (!prevData) return true;
+  // Trigger if AQI changes by 10, humidity by 5%, or temp by 1 degree
+  return (
+    Math.abs(prevData.aqi - newData.aqi) > 10 ||
+    Math.abs(prevData.humidity - newData.humidity) > 5 ||
+    Math.abs(prevData.temperature - newData.temperature) > 1
+  );
+}
+
 export function PrecautionAdvisorCard({
   currentData,
 }: PrecautionAdvisorCardProps) {
   const [isPending, startTransition] = useTransition();
   const [recommendations, setRecommendations] = useState('');
   const [error, setError] = useState('');
+  const lastFetchedData = useRef<EnvironmentalData | null>(null);
 
   const handleGetAdvice = () => {
     startTransition(async () => {
       setError('');
-      setRecommendations('');
+      // We don't clear recommendations immediately to avoid flicker
       const result = await getPrecautions({
         airQualityIndex: currentData.aqi,
         humidity: currentData.humidity,
@@ -35,16 +50,20 @@ export function PrecautionAdvisorCard({
       });
       if (result.error) {
         setError(result.error);
+        setRecommendations('');
       } else if (result.recommendations) {
         setRecommendations(result.recommendations);
+        lastFetchedData.current = currentData;
       }
     });
   };
 
   useEffect(() => {
-    handleGetAdvice();
+    if (hasDataChangedSignificantly(lastFetchedData.current, currentData)) {
+      handleGetAdvice();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentData]);
 
   return (
     <Card className="flex flex-col h-full">
@@ -65,7 +84,7 @@ export function PrecautionAdvisorCard({
               <p>{error}</p>
             </div>
           )}
-          {isPending ? (
+          {isPending && !recommendations ? (
             <div className="space-y-2 mt-4">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-full" />
