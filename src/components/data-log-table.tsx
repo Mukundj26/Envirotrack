@@ -47,8 +47,8 @@ export function DataLogTable({ data }: DataLogTableProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {reversedData.map((log) => (
-                <TableRow key={log.timestamp}>
+              {reversedData.map((log, index) => (
+                <TableRow key={`${log.timestamp}-${index}`}>
                   <TableCell className="font-medium">
                     {format(new Date(log.timestamp), 'Pp')}
                   </TableCell>
