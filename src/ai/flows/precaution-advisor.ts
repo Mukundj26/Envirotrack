@@ -38,16 +38,29 @@ const prompt = ai.definePrompt({
   name: 'precautionAdvisorPrompt',
   input: {schema: PrecautionAdvisorInputSchema},
   output: {schema: PrecautionAdvisorOutputSchema},
-  prompt: `You are an environmental health expert. Based on the following environmental data, provide specific and actionable recommendations on precautions to take to protect health.
+  prompt: `You are an environmental health expert. Your task is to provide specific, actionable, and easy-to-understand health recommendations based on the provided environmental data.
 
-- Air Quality Index: {{{airQualityIndex}}}
-- Humidity: {{{humidity}}}%
-- Moisture: {{{moisture}}}%
-{{#if additionalFactors}}
-- Additional Factors: {{{additionalFactors}}}
-{{/if}}
+  The output must be a JSON object that conforms to the following Zod schema:
+  {
+    "recommendations": "string"
+  }
+  
+  Generate a single string containing a few concise bullet points for the 'recommendations' field.
 
-Provide clear, concise, and easy-to-understand recommendations.`,
+  Here is the environmental data:
+  - Air Quality Index (AQI): {{{airQualityIndex}}}
+  - Humidity: {{{humidity}}}%
+  - Moisture: {{{moisture}}}%
+  {{#if additionalFactors}}
+  - Additional Factors: {{{additionalFactors}}}
+  {{/if}}
+
+  Example Output:
+  {
+    "recommendations": "- Limit outdoor activities if you have respiratory issues.\n- Use a dehumidifier to maintain indoor humidity below 60%.\n- Ensure good ventilation to prevent mold growth."
+  }
+  
+  Now, generate the recommendations for the given data.`,
 });
 
 const precautionAdvisorFlow = ai.defineFlow(
