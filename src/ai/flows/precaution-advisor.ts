@@ -40,12 +40,14 @@ const prompt = ai.definePrompt({
   output: {schema: PrecautionAdvisorOutputSchema},
   prompt: `You are an environmental health expert. Based on the following environmental data, provide specific and actionable recommendations on precautions to take to protect health.
 
-Air Quality Index: {{{airQualityIndex}}}
-Humidity: {{{humidity}}}%
-Moisture: {{{moisture}}}%
-Additional Factors: {{{additionalFactors}}}
+- Air Quality Index: {{{airQualityIndex}}}
+- Humidity: {{{humidity}}}%
+- Moisture: {{{moisture}}}%
+{{#if additionalFactors}}
+- Additional Factors: {{{additionalFactors}}}
+{{/if}}
 
-Recommendations:`,
+Provide clear, concise, and easy-to-understand recommendations.`,
 });
 
 const precautionAdvisorFlow = ai.defineFlow(
