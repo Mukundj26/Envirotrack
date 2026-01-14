@@ -112,7 +112,7 @@ export default function Dashboard() {
           <div className="lg:col-span-2 md:col-span-2 row-span-2">
             <PrecautionAdvisorCard currentData={currentData} userProfile={userProfile} />
           </div>
-          <div className="lg:col-span-2 md:col-span-2">
+          <div className="lg:col-span-2 md:col-span-2 row-span-2">
             <DataLogTable data={historicData} />
           </div>
           <div className="lg:col-span-4 md:col-span-2">

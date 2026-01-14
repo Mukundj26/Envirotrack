@@ -73,11 +73,11 @@ export function PrecautionAdvisorCard({
     <Card className="flex flex-col h-full">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Sparkles className="text-accent-foreground" />
+          <Sparkles className="text-primary" />
           <CardTitle>Precaution Advisor</CardTitle>
         </div>
         <CardDescription>
-          AI-powered advice based on current conditions.
+          AI-powered advice based on your health profile and current conditions.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow flex flex-col justify-between gap-4">
@@ -89,19 +89,19 @@ export function PrecautionAdvisorCard({
             </div>
           )}
           {isPending && !recommendations.summary ? (
-            <div className="space-y-2 mt-4">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
+            <div className="space-y-3 mt-4">
+              <Skeleton className="h-5 w-full" />
               <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-4 w-5/6" />
+              <Skeleton className="h-4 w-4/6" />
             </div>
           ) : recommendations.summary ? (
-            <div className="text-sm p-4 bg-muted/50 rounded-lg space-y-3 h-full">
+            <div className="text-sm p-4 bg-muted rounded-lg space-y-3 h-full">
                <div className="flex items-start gap-3">
-                 <Bot className="h-5 w-5 shrink-0 mt-0.5 text-primary" />
-                 <p className="font-semibold">{recommendations.summary}</p>
+                 <Bot className="h-6 w-6 shrink-0 mt-0.5 text-primary" />
+                 <p className="font-semibold text-base">{recommendations.summary}</p>
                </div>
-              <ul className="list-disc pl-8 space-y-1">
+              <ul className="list-disc pl-8 space-y-2 text-muted-foreground">
                 {recommendations.advice.map((item, index) => (
                   <li key={index}>{item}</li>
                 ))}
