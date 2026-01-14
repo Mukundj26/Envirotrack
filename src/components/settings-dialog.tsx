@@ -24,18 +24,19 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Settings, UserCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import type { UserProfile } from '@/lib/types';
+import type { UserProfile, HealthCondition, AgeGroup, ActivityLevel } from '@/lib/types';
 
-export function SettingsDialog() {
+interface SettingsDialogProps {
+  profile: UserProfile;
+  onProfileChange: (profile: UserProfile) => void;
+}
+
+
+export function SettingsDialog({ profile, onProfileChange }: SettingsDialogProps) {
   const [aqiThreshold, setAqiThreshold] = useState(150);
   const [humidityThreshold, setHumidityThreshold] = useState(80);
   const [smsEnabled, setSmsEnabled] = useState(false);
   const { toast } = useToast();
-  const [profile, setProfile] = useState<UserProfile>({
-    ageGroup: 'adult',
-    healthConditions: [],
-    activityLevel: 'moderate',
-  });
 
   const handleSave = () => {
     // In a real app, this would save to a backend.
@@ -47,15 +48,15 @@ export function SettingsDialog() {
     });
   };
 
-  const handleConditionChange = (condition: 'asthma' | 'allergies' | 'heart_condition', checked: boolean | 'indeterminate') => {
-    setProfile(prev => {
-      const currentConditions = prev.healthConditions || [];
-      if (checked) {
-        return { ...prev, healthConditions: [...currentConditions, condition] };
-      } else {
-        return { ...prev, healthConditions: currentConditions.filter(c => c !== condition) };
-      }
-    });
+  const handleConditionChange = (condition: HealthCondition, checked: boolean | 'indeterminate') => {
+    const currentConditions = profile.healthConditions || [];
+    let newConditions: HealthCondition[];
+    if (checked) {
+      newConditions = [...currentConditions, condition];
+    } else {
+      newConditions = currentConditions.filter(c => c !== condition);
+    }
+    onProfileChange({ ...profile, healthConditions: newConditions });
   };
 
 
@@ -81,7 +82,7 @@ export function SettingsDialog() {
               <Label htmlFor="age-group" className="text-right">Age Group</Label>
               <Select
                 value={profile.ageGroup}
-                onValueChange={(value: 'child' | 'adult' | 'senior') => setProfile(p => ({ ...p, ageGroup: value }))}
+                onValueChange={(value: AgeGroup) => onProfileChange({ ...profile, ageGroup: value })}
               >
                 <SelectTrigger id="age-group" className="col-span-3">
                   <SelectValue placeholder="Select age group" />
@@ -114,7 +115,7 @@ export function SettingsDialog() {
               <Label htmlFor="activity-level" className="text-right">Activity Level</Label>
                <Select
                  value={profile.activityLevel}
-                 onValueChange={(value: 'sedentary' | 'moderate' | 'active') => setProfile(p => ({ ...p, activityLevel: value }))}
+                 onValueChange={(value: ActivityLevel) => onProfileChange({ ...profile, activityLevel: value })}
               >
                 <SelectTrigger id="activity-level" className="col-span-3">
                   <SelectValue placeholder="Select activity level" />

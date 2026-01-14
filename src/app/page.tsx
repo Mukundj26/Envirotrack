@@ -6,8 +6,9 @@ import { EnvironmentChart } from '@/components/environment-chart';
 import { DataLogTable } from '@/components/data-log-table';
 import { PrecautionAdvisorCard } from '@/components/precaution-advisor-card';
 import { TemperatureCard } from '@/components/temperature-card';
-import type { EnvironmentalData } from '@/lib/types';
+import type { EnvironmentalData, UserProfile } from '@/lib/types';
 import { mockHistoricData } from '@/lib/mock-data';
+import { SettingsDialog } from '@/components/settings-dialog';
 
 export default function Dashboard() {
   const [currentData, setCurrentData] = useState<EnvironmentalData | null>(
@@ -15,6 +16,11 @@ export default function Dashboard() {
   );
   const [historicData, setHistoricData] =
     useState<EnvironmentalData[]>(mockHistoricData);
+  const [userProfile, setUserProfile] = useState<UserProfile>({
+    ageGroup: 'adult',
+    healthConditions: [],
+    activityLevel: 'moderate',
+  });
 
   useEffect(() => {
     // Set initial data on client-side to avoid hydration mismatch
@@ -66,7 +72,9 @@ export default function Dashboard() {
   if (!currentData) {
     return (
        <div className="flex flex-col min-h-screen bg-background text-foreground font-body">
-        <Header />
+        <Header>
+          <SettingsDialog profile={userProfile} onProfileChange={setUserProfile} />
+        </Header>
         <main className="flex-grow p-4 md:p-6 lg:p-8">
           <div className="flex items-center justify-center h-full">
             <p>Loading dashboard...</p>
@@ -78,7 +86,9 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground font-body">
-      <Header />
+      <Header>
+         <SettingsDialog profile={userProfile} onProfileChange={setUserProfile} />
+      </Header>
       <main className="flex-grow p-4 md:p-6 lg:p-8">
         <div className="space-y-2 mb-8">
           <h2 className="text-3xl font-bold font-headline text-foreground">
@@ -96,7 +106,7 @@ export default function Dashboard() {
             <TemperatureCard temperature={currentData.temperature} />
           </div>
           <div className="lg:col-span-2 md:col-span-2 row-span-2">
-            <PrecautionAdvisorCard currentData={currentData} />
+            <PrecautionAdvisorCard currentData={currentData} userProfile={userProfile} />
           </div>
           <div className="lg:col-span-2 md:col-span-2">
             <DataLogTable data={historicData} />

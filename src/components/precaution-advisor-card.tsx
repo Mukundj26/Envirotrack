@@ -11,10 +11,11 @@ import { Button } from '@/components/ui/button';
 import { Sparkles, Bot, AlertTriangle, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getPrecautions } from '@/app/actions';
-import type { EnvironmentalData } from '@/lib/types';
+import type { EnvironmentalData, UserProfile } from '@/lib/types';
 
 interface PrecautionAdvisorCardProps {
   currentData: EnvironmentalData;
+  userProfile: UserProfile;
 }
 
 // Helper to check if the data has changed significantly
@@ -33,9 +34,10 @@ function hasDataChangedSignificantly(
 
 export function PrecautionAdvisorCard({
   currentData,
+  userProfile,
 }: PrecautionAdvisorCardProps) {
   const [isPending, startTransition] = useTransition();
-  const [recommendations, setRecommendations] = useState('');
+  const [recommendations, setRecommendations] = useState<{summary: string, advice: string[]}>({summary: '', advice: []});
   const [error, setError] = useState('');
   const lastFetchedData = useRef<EnvironmentalData | null>(null);
 
@@ -47,12 +49,14 @@ export function PrecautionAdvisorCard({
         airQualityIndex: currentData.aqi,
         humidity: currentData.humidity,
         moisture: currentData.moisture,
+        temperature: currentData.temperature,
+        userProfile: userProfile,
       });
       if (result.error) {
         setError(result.error);
-        setRecommendations('');
-      } else if (result.recommendations) {
-        setRecommendations(result.recommendations);
+        setRecommendations({summary: '', advice: []});
+      } else if (result.summary && result.advice) {
+        setRecommendations({summary: result.summary, advice: result.advice});
         lastFetchedData.current = currentData;
       }
     });
@@ -63,7 +67,7 @@ export function PrecautionAdvisorCard({
       handleGetAdvice();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentData]);
+  }, [currentData, userProfile]);
 
   return (
     <Card className="flex flex-col h-full">
@@ -84,21 +88,24 @@ export function PrecautionAdvisorCard({
               <p>{error}</p>
             </div>
           )}
-          {isPending && !recommendations ? (
+          {isPending && !recommendations.summary ? (
             <div className="space-y-2 mt-4">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
               <Skeleton className="h-4 w-3/4" />
             </div>
-          ) : recommendations ? (
-            <div className="text-sm p-4 bg-muted/50 rounded-lg space-y-2 h-full">
-              <div className="flex items-start gap-3">
-                <Bot className="h-5 w-5 shrink-0 mt-0.5 text-primary" />
-                <p className="whitespace-pre-wrap font-sans">
-                  {recommendations}
-                </p>
-              </div>
+          ) : recommendations.summary ? (
+            <div className="text-sm p-4 bg-muted/50 rounded-lg space-y-3 h-full">
+               <div className="flex items-start gap-3">
+                 <Bot className="h-5 w-5 shrink-0 mt-0.5 text-primary" />
+                 <p className="font-semibold">{recommendations.summary}</p>
+               </div>
+              <ul className="list-disc pl-8 space-y-1">
+                {recommendations.advice.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
             </div>
           ) : (
             <div className="text-center text-muted-foreground p-4 h-full flex items-center justify-center">

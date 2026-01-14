@@ -1,32 +1,38 @@
 'use server';
 
 /**
- * @fileOverview This file defines a Genkit flow for providing precaution recommendations based on environmental data.
- *
- * @fileOverview This file defines a Genkit flow for providing precaution recommendations based on environmental data.
- * - precautionAdvisor - A function that generates precaution recommendations based on environmental data.
+ * @fileOverview This file defines a Genkit flow for providing personalized precaution recommendations based on environmental data and a user's health profile.
+ * - precautionAdvisor - A function that generates precaution recommendations.
  * - PrecautionAdvisorInput - The input type for the precautionAdvisor function.
  * - PrecautionAdvisorOutput - The return type for the precautionAdvisor function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import type { UserProfile } from '@/lib/types';
 
 const PrecautionAdvisorInputSchema = z.object({
   airQualityIndex: z.number().describe('The current air quality index (AQI).'),
   humidity: z.number().describe('The current humidity level (percentage).'),
   moisture: z.number().describe('The current moisture level (percentage).'),
+  temperature: z.number().describe('The current temperature in Celsius.'),
+  timeOfDay: z.string().describe('The current time of day (e.g., "morning", "afternoon", "evening").'),
+  userProfile: z.object({
+    ageGroup: z.enum(['child', 'adult', 'senior']).optional().describe('The age group of the user.'),
+    healthConditions: z.array(z.enum(['asthma', 'allergies', 'heart_condition'])).optional().describe('A list of known health conditions.'),
+    activityLevel: z.enum(['sedentary', 'moderate', 'active']).optional().describe('The typical activity level of the user.'),
+  }).describe('The user\'s health profile.'),
   additionalFactors: z
     .string()
     .optional()
     .describe('Any additional environmental factors to consider.'),
 });
+
 export type PrecautionAdvisorInput = z.infer<typeof PrecautionAdvisorInputSchema>;
 
 const PrecautionAdvisorOutputSchema = z.object({
-  recommendations: z
-    .string()
-    .describe('AI-generated recommendations on precautions to take.'),
+  summary: z.string().describe('Short health summary in 1 sentence'),
+  advice: z.array(z.string()).describe('A list of actionable advice points.'),
 });
 export type PrecautionAdvisorOutput = z.infer<typeof PrecautionAdvisorOutputSchema>;
 
@@ -38,29 +44,46 @@ const prompt = ai.definePrompt({
   name: 'precautionAdvisorPrompt',
   input: {schema: PrecautionAdvisorInputSchema},
   output: {schema: PrecautionAdvisorOutputSchema},
-  prompt: `You are an environmental health expert. Your task is to provide specific, actionable, and easy-to-understand health recommendations based on the provided environmental data.
+  prompt: `You are EnviroTrack, an AI environmental health advisor.
 
-  The output must be a JSON object that conforms to the following Zod schema:
-  {
-    "recommendations": "string"
-  }
-  
-  Generate a single string containing a few concise bullet points for the 'recommendations' field.
+Your task:
+Generate personalized health advice based on environmental conditions and user profile.
 
-  Here is the environmental data:
-  - Air Quality Index (AQI): {{{airQualityIndex}}}
-  - Humidity: {{{humidity}}}%
-  - Moisture: {{{moisture}}}%
-  {{#if additionalFactors}}
-  - Additional Factors: {{{additionalFactors}}}
-  {{/if}}
+User Profile:
+- Age Group: {{userProfile.ageGroup}}
+- Health Conditions: {{#if userProfile.healthConditions}}{{userProfile.healthConditions}}{{else}}None{{/if}}
+- Activity Level: {{userProfile.activityLevel}}
 
-  Example Output:
-  {
-    "recommendations": "- Limit outdoor activities if you have respiratory issues.\n- Use a dehumidifier to maintain indoor humidity below 60%.\n- Ensure good ventilation to prevent mold growth."
-  }
-  
-  Now, generate the recommendations for the given data.`,
+Environmental Data (Live):
+- Air Quality Index (AQI): {{airQualityIndex}}
+- Temperature (°C): {{temperature}}
+- Humidity (%): {{humidity}}
+- Soil/Moisture Level (%): {{moisture}}
+- Time of Day: {{timeOfDay}}
+{{#if additionalFactors}}
+- Additional Factors: {{{additionalFactors}}}
+{{/if}}
+
+Instructions:
+1. Adapt advice to the user's health conditions. For example, if a user has asthma, advice should be more cautious.
+2. If AQI > 150, include specific safety precautions for everyone, and heightened precautions for users with health conditions.
+3. Keep the tone calm, supportive, and non-alarming.
+4. Provide 3-5 clear, actionable steps in the 'advice' array.
+5. Avoid medical diagnosis; give preventive advice only.
+
+Example for a user with asthma and high AQI:
+{
+  "summary": "Elevated AQI requires extra precautions due to your asthma.",
+  "advice": [
+    "Wear an N95 mask if you must go outside.",
+    "Avoid strenuous outdoor activities, especially in the afternoon.",
+    "Keep your windows closed to maintain good indoor air quality.",
+    "Ensure you have your rescue inhaler readily available.",
+    "Use an air purifier indoors if you have one."
+  ]
+}
+
+Now, generate the advice for the given data.`,
 });
 
 const precautionAdvisorFlow = ai.defineFlow(

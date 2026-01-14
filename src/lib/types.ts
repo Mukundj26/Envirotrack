@@ -7,8 +7,12 @@ export interface EnvironmentalData {
   temperature: number;
 }
 
+export type HealthCondition = 'asthma' | 'allergies' | 'heart_condition';
+export type AgeGroup = 'child' | 'adult' | 'senior';
+export type ActivityLevel = 'sedentary' | 'moderate' | 'active';
+
 export interface UserProfile {
-  ageGroup?: 'child' | 'adult' | 'senior';
-  healthConditions?: ('asthma' | 'allergies' | 'heart_condition')[];
-  activityLevel?: 'sedentary' | 'moderate' | 'active';
+  ageGroup?: AgeGroup;
+  healthConditions?: HealthCondition[];
+  activityLevel?: ActivityLevel;
 }
