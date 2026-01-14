@@ -11,6 +11,7 @@ import { TemperatureCard } from '@/components/temperature-card';
 import type { EnvironmentalData, UserProfile } from '@/lib/types';
 import { mockHistoricData } from '@/lib/mock-data';
 import { SettingsDialog } from '@/components/settings-dialog';
+import { HealthScoreCard } from '@/components/health-score-card';
 
 export default function Dashboard() {
   const [currentData, setCurrentData] = useState<EnvironmentalData | null>(
@@ -101,6 +102,9 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-max">
+           <div className="lg:col-span-2 md:col-span-2 row-span-2">
+             <HealthScoreCard currentData={currentData} />
+           </div>
           <div className="lg:col-span-1 md:col-span-1">
             <AqiCard aqi={currentData.aqi} />
           </div>

@@ -8,7 +8,10 @@ import {
 import {
   getDailyActionPlan,
 } from '@/ai/flows/daily-action-plan';
-import type { EnvironmentalData, UserProfile, PrecautionAdvisorInput, PredictiveAlertInput, DailyActionPlanInput } from '@/lib/types';
+import {
+  getScoreExplanation,
+} from '@/ai/flows/explain-score';
+import type { EnvironmentalData, UserProfile, PrecautionAdvisorInput, PredictiveAlertInput, DailyActionPlanInput, ExplainScoreInput } from '@/lib/types';
 
 
 export async function getPrecautions(input: PrecautionAdvisorInput) {
@@ -99,5 +102,15 @@ export async function getActionPlan(historicData: EnvironmentalData[], userProfi
   } catch (error) {
     console.error('Error in getActionPlan action:', error);
     return { error: 'Failed to generate action plan. Please try again later.' };
+  }
+}
+
+export async function explainScore(input: ExplainScoreInput) {
+  try {
+    const result = await getScoreExplanation(input);
+    return result;
+  } catch (error) {
+    console.error('Error in explainScore action:', error);
+    return { error: 'Failed to get AI explanation. Please try again later.' };
   }
 }

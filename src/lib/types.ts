@@ -89,3 +89,20 @@ export const DailyActionPlanOutputSchema = z.object({
   dailyChecklist: z.array(z.string()).describe('A short list of 2-4 actionable checklist items for the day.'),
 });
 export type DailyActionPlanOutput = z.infer<typeof DailyActionPlanOutputSchema>;
+
+
+// Explain Score
+export const ExplainScoreInputSchema = z.object({
+  score: z.number().describe('The Environmental Health Score (0-100).'),
+  aqi: z.number().describe('The current Air Quality Index.'),
+  temperature: z.number().describe('The current temperature in Celsius.'),
+  humidity: z.number().describe('The current humidity level (percentage).'),
+});
+export type ExplainScoreInput = z.infer<typeof ExplainScoreInputSchema>;
+
+export const ExplainScoreOutputSchema = z.object({
+  scoreMeaning: z.string().describe("An explanation of what the score means in simple terms."),
+  keyFactors: z.array(z.string()).describe("The main factors that influenced the current score."),
+  tip: z.string().describe("One simple, actionable tip for improvement or precaution."),
+});
+export type ExplainScoreOutput = z.infer<typeof ExplainScoreOutputSchema>;
