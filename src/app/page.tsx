@@ -5,6 +5,7 @@ import { AqiCard } from '@/components/aqi-card';
 import { EnvironmentChart } from '@/components/environment-chart';
 import { DataLogTable } from '@/components/data-log-table';
 import { PrecautionAdvisorCard } from '@/components/precaution-advisor-card';
+import { PredictiveAlertCard } from '@/components/predictive-alert-card';
 import { TemperatureCard } from '@/components/temperature-card';
 import type { EnvironmentalData, UserProfile } from '@/lib/types';
 import { mockHistoricData } from '@/lib/mock-data';
@@ -105,6 +106,9 @@ export default function Dashboard() {
           <div className="lg:col-span-1 md:col-span-1">
             <TemperatureCard temperature={currentData.temperature} />
           </div>
+           <div className="lg:col-span-2 md:col-span-2 row-span-1">
+             <PredictiveAlertCard historicData={historicData} />
+           </div>
           <div className="lg:col-span-2 md:col-span-2 row-span-2">
             <PrecautionAdvisorCard currentData={currentData} userProfile={userProfile} />
           </div>
