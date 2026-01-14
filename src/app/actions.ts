@@ -1,13 +1,14 @@
 'use server';
 import {
   precautionAdvisor,
-  type PrecautionAdvisorInput,
 } from '@/ai/flows/precaution-advisor';
 import {
   getPredictiveAlert,
-  type PredictiveAlertInput,
 } from '@/ai/flows/predictive-alerts';
-import type { EnvironmentalData } from '@/lib/types';
+import {
+  getDailyActionPlan,
+} from '@/ai/flows/daily-action-plan';
+import type { EnvironmentalData, UserProfile, PrecautionAdvisorInput, PredictiveAlertInput, DailyActionPlanInput } from '@/lib/types';
 
 
 export async function getPrecautions(input: PrecautionAdvisorInput) {
@@ -59,5 +60,44 @@ export async function getPrediction(historicData: EnvironmentalData[]) {
   } catch (error) {
     console.error('Error in getPrediction action:', error);
     return { error: 'Failed to generate prediction. Please try again later.' };
+  }
+}
+
+export async function getActionPlan(historicData: EnvironmentalData[], userProfile: UserProfile) {
+    if (historicData.length < 1) {
+    return { error: 'Not enough data to generate a plan.' };
+  }
+
+  const tempRange = historicData.reduce((acc, d) => {
+    return {
+      min: Math.min(acc.min, d.temperature),
+      max: Math.max(acc.max, d.temperature),
+    }
+  }, { min: Infinity, max: -Infinity });
+
+  const humidityRange = historicData.reduce((acc, d) => {
+    return {
+      min: Math.min(acc.min, d.humidity),
+      max: Math.max(acc.max, d.humidity),
+    }
+  }, { min: Infinity, max: -Infinity });
+
+  const currentData = historicData[historicData.length - 1];
+
+  const input: DailyActionPlanInput = {
+    aqi: currentData.aqi,
+    tempMin: tempRange.min,
+    tempMax: tempRange.max,
+    humidityMin: humidityRange.min,
+    humidityMax: humidityRange.max,
+    activityLevel: userProfile.activityLevel || 'moderate',
+  };
+
+  try {
+    const result = await getDailyActionPlan(input);
+    return result;
+  } catch (error) {
+    console.error('Error in getActionPlan action:', error);
+    return { error: 'Failed to generate action plan. Please try again later.' };
   }
 }

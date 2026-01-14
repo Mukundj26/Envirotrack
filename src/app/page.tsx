@@ -6,6 +6,7 @@ import { EnvironmentChart } from '@/components/environment-chart';
 import { DataLogTable } from '@/components/data-log-table';
 import { PrecautionAdvisorCard } from '@/components/precaution-advisor-card';
 import { PredictiveAlertCard } from '@/components/predictive-alert-card';
+import { DailyActionPlanCard } from '@/components/daily-action-plan-card';
 import { TemperatureCard } from '@/components/temperature-card';
 import type { EnvironmentalData, UserProfile } from '@/lib/types';
 import { mockHistoricData } from '@/lib/mock-data';
@@ -113,9 +114,12 @@ export default function Dashboard() {
             <PrecautionAdvisorCard currentData={currentData} userProfile={userProfile} />
           </div>
           <div className="lg:col-span-2 md:col-span-2 row-span-2">
+            <DailyActionPlanCard historicData={historicData} userProfile={userProfile} />
+          </div>
+          <div className="lg:col-span-2 md:col-span-2 row-span-2">
             <DataLogTable data={historicData} />
           </div>
-          <div className="lg:col-span-4 md:col-span-2">
+          <div className="lg:col-span-2 md:col-span-2">
             <EnvironmentChart data={historicData} />
           </div>
         </div>

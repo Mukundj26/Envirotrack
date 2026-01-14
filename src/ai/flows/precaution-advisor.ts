@@ -3,38 +3,16 @@
 /**
  * @fileOverview This file defines a Genkit flow for providing personalized precaution recommendations based on environmental data and a user's health profile.
  * - precautionAdvisor - A function that generates precaution recommendations.
- * - PrecautionAdvisorInput - The input type for the precautionAdvisor function.
- * - PrecautionAdvisorOutput - The return type for the precautionAdvisor function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-import type { UserProfile } from '@/lib/types';
-
-const PrecautionAdvisorInputSchema = z.object({
-  airQualityIndex: z.number().describe('The current air quality index (AQI).'),
-  humidity: z.number().describe('The current humidity level (percentage).'),
-  moisture: z.number().describe('The current moisture level (percentage).'),
-  temperature: z.number().describe('The current temperature in Celsius.'),
-  timeOfDay: z.string().describe('The current time of day (e.g., "morning", "afternoon", "evening").'),
-  userProfile: z.object({
-    ageGroup: z.enum(['child', 'adult', 'senior']).optional().describe('The age group of the user.'),
-    healthConditions: z.array(z.enum(['asthma', 'allergies', 'heart_condition'])).optional().describe('A list of known health conditions.'),
-    activityLevel: z.enum(['sedentary', 'moderate', 'active']).optional().describe('The typical activity level of the user.'),
-  }).describe('The user\'s health profile.'),
-  additionalFactors: z
-    .string()
-    .optional()
-    .describe('Any additional environmental factors to consider.'),
-});
-
-export type PrecautionAdvisorInput = z.infer<typeof PrecautionAdvisorInputSchema>;
-
-const PrecautionAdvisorOutputSchema = z.object({
-  summary: z.string().describe('Short health summary in 1 sentence'),
-  advice: z.array(z.string()).describe('A list of actionable advice points.'),
-});
-export type PrecautionAdvisorOutput = z.infer<typeof PrecautionAdvisorOutputSchema>;
+import {
+  PrecautionAdvisorInputSchema,
+  PrecautionAdvisorOutputSchema,
+  type PrecautionAdvisorInput,
+  type PrecautionAdvisorOutput
+} from '@/lib/types';
+import { z } from 'zod';
 
 export async function precautionAdvisor(input: PrecautionAdvisorInput): Promise<PrecautionAdvisorOutput> {
   return precautionAdvisorFlow(input);

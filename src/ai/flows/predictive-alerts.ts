@@ -3,30 +3,16 @@
 /**
  * @fileOverview This file defines a Genkit flow for predicting near-future environmental health risks based on recent data trends.
  * - getPredictiveAlert - A function that generates a predictive health alert.
- * - PredictiveAlertInput - The input type for the getPredictiveAlert function.
- * - PredictiveAlertOutput - The return type for the getPredictiveAlert function.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import {
+  PredictiveAlertInputSchema,
+  PredictiveAlertOutputSchema,
+  type PredictiveAlertInput,
+  type PredictiveAlertOutput,
+} from '@/lib/types';
 
-const PredictiveAlertInputSchema = z.object({
-  aqiTrend: z.string().describe('The trend of AQI over the last 6 hours (e.g., "rising", "falling", "stable").'),
-  temperatureTrend: z.string().describe('The trend of temperature over the last 6 hours.'),
-  humidityTrend: z.string().describe('The trend of humidity over the last 6 hours.'),
-  aqi: z.number().describe('The current Air Quality Index.'),
-  temperature: z.number().describe('The current temperature in Celsius.'),
-  humidity: z.number().describe('The current humidity level (percentage).'),
-});
-
-export type PredictiveAlertInput = z.infer<typeof PredictiveAlertInputSchema>;
-
-const PredictiveAlertOutputSchema = z.object({
-  riskLevel: z.enum(['Low', 'Moderate', 'High']).describe('The predicted risk level for the next 6-12 hours.'),
-  alertMessage: z.string().describe('A short, human-readable alert message if the risk is Moderate or High.'),
-  recommendedAction: z.string().describe('A concise, actionable recommendation for the user based on the predicted risk.'),
-});
-export type PredictiveAlertOutput = z.infer<typeof PredictiveAlertOutputSchema>;
 
 export async function getPredictiveAlert(input: PredictiveAlertInput): Promise<PredictiveAlertOutput> {
   return predictiveAlertsFlow(input);
