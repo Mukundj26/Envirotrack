@@ -53,3 +53,12 @@ export function calculateHealthScore(
 
   return Math.max(0, Math.round(weightedScore));
 }
+
+
+export const getScoreDescription = (score: number) => {
+  if (score >= 80) return 'Excellent';
+  if (score >= 60) return 'Good';
+  if (score >= 40) return 'Moderate';
+  if (score >= 20) return 'Poor';
+  return 'Unhealthy';
+};

@@ -19,7 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Shield, Sparkles, Lightbulb, Info, CheckCircle, AlertTriangle } from 'lucide-react';
-import { calculateHealthScore } from '@/lib/utils';
+import { calculateHealthScore, getScoreDescription } from '@/lib/utils';
 import type { EnvironmentalData, EnvironmentalAnalyzerOutput } from '@/lib/types';
 
 interface HealthScoreCardProps {
@@ -36,13 +36,7 @@ const getScoreColor = (score: number) => {
   return 'text-red-500';
 };
 
-const getScoreDescription = (score: number) => {
-  if (score >= 80) return 'Excellent';
-  if (score >= 60) return 'Good';
-  if (score >= 40) return 'Moderate';
-  if (score >= 20) return 'Poor';
-  return 'Unhealthy';
-};
+
 
 export function HealthScoreCard({ currentData, analysis, isLoading }: HealthScoreCardProps) {
   const score = calculateHealthScore(

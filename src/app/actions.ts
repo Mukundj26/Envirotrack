@@ -2,7 +2,7 @@
 
 import { analyzeEnvironment } from '@/ai/flows/environmental-analyzer';
 import type { EnvironmentalData, UserProfile, EnvironmentalAnalyzerInput } from '@/lib/types';
-
+import { getScoreDescription } from '@/lib/utils';
 
 function getTrend(data: number[]): 'rising' | 'falling' | 'stable' {
   if (data.length < 2) return 'stable';
@@ -42,7 +42,7 @@ function mapHealthConditionsToRiskProfile(
 }
 
 
-export async function getAnalysis(historicData: EnvironmentalData[], userProfile: UserProfile) {
+export async function getAnalysis(historicData: EnvironmentalData[], userProfile: UserProfile, healthScore: number, userQuery: string) {
   if (historicData.length < 2) {
     return { error: 'Not enough data to make a prediction.' };
   }
@@ -54,6 +54,7 @@ export async function getAnalysis(historicData: EnvironmentalData[], userProfile
   const humidityData = trendData.map(d => d.humidity);
 
   const input: EnvironmentalAnalyzerInput = {
+    userQuery,
     city: 'San Francisco', // Placeholder
     state: 'CA', // Placeholder
     country: 'USA', // Placeholder
@@ -67,6 +68,8 @@ export async function getAnalysis(historicData: EnvironmentalData[], userProfile
     tempTrend: getTrend(tempData),
     aqiTrend: getAqiTrend(aqiData),
     humidityTrend: getTrend(humidityData),
+    healthScore,
+    scoreCategory: getScoreDescription(healthScore),
     userProfile: {
         age: mapAgeGroupToAge(userProfile.ageGroup),
         riskProfile: mapHealthConditionsToRiskProfile(userProfile.healthConditions, userProfile.activityLevel),

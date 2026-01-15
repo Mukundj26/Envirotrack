@@ -13,6 +13,7 @@ import { mockHistoricData } from '@/lib/mock-data';
 import { SettingsDialog } from '@/components/settings-dialog';
 import { HealthScoreCard } from '@/components/health-score-card';
 import { getAnalysis } from './actions';
+import { calculateHealthScore } from '@/lib/utils';
 
 
 export default function Dashboard() {
@@ -40,7 +41,8 @@ export default function Dashboard() {
     if (historicData.length > 1) {
       startTransition(async () => {
         setError(null);
-        const result = await getAnalysis(historicData, userProfile);
+        const healthScore = calculateHealthScore(historicData[historicData.length - 1].aqi, historicData[historicData.length - 1].temperature, historicData[historicData.length - 1].humidity);
+        const result = await getAnalysis(historicData, userProfile, healthScore, "");
         if (result && 'error' in result) {
           setError(result.error);
           setAnalysis(null);

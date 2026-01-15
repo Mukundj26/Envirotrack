@@ -6,77 +6,103 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { EnvironmentalAnalyzerInputSchema, EnvironmentalAnalyzerOutputSchema, type EnvironmentalAnalyzerInput, type EnvironmentalAnalyzerOutput } from '@/lib/types';
+import {
+  EnvironmentalAnalyzerInputSchema,
+  EnvironmentalAnalyzerOutputSchema,
+  type EnvironmentalAnalyzerInput,
+  type EnvironmentalAnalyzerOutput,
+} from '@/lib/types';
 
-
-export async function analyzeEnvironment(input: EnvironmentalAnalyzerInput): Promise<EnvironmentalAnalyzerOutput> {
+export async function analyzeEnvironment(
+  input: EnvironmentalAnalyzerInput
+): Promise<EnvironmentalAnalyzerOutput> {
   return environmentalAnalyzerFlow(input);
 }
-
 
 const prompt = ai.definePrompt({
   name: 'environmentalAnalyzerPrompt',
   input: { schema: EnvironmentalAnalyzerInputSchema },
   output: { schema: EnvironmentalAnalyzerOutputSchema },
-  prompt: `You are EnviroTrack, a world-class AI environmental health advisor. Your goal is to provide a holistic, personalized, and actionable analysis of the user's environment.
+  prompt: `You are an Environmental Health Intelligence Assistant for a web application dashboard.
 
-Analyze the environmental conditions for the following user and location.
+Your role is to analyze environmental conditions for a specific user location
+based ONLY on the structured data provided to you.
+You must NOT predict, guess, or invent environmental values.
 
-LOCATION DETAILS:
+IMPORTANT RULES:
+- Do NOT generate or estimate AQI, temperature, or weather values.
+- Use ONLY the data provided in the input.
+- Focus on health impact, risk assessment, and safety guidance.
+- Prioritize user safety over optimistic recommendations.
+- Respond ONLY in valid JSON.
+
+--------------------------------
+USER SEARCH QUERY:
+"{{userQuery}}"
+(This query was entered by the user in a dashboard search bar and may be natural language.)
+
+--------------------------------
+EXTRACTED LOCATION DETAILS:
 - City: {{city}}
 - State/Region: {{state}}
 - Country: {{country}}
 - Latitude: {{latitude}}
 - Longitude: {{longitude}}
 
-CURRENT ENVIRONMENTAL DATA:
+--------------------------------
+CURRENT ENVIRONMENTAL DATA (REAL / API / SENSOR DATA):
 - Air Quality Index (AQI): {{aqi}}
 - Temperature: {{temperature}} °C
 - Humidity: {{humidity}} %
 - Soil Moisture: {{moisture}} %
 - Weather Condition: {{weatherCondition}}
 
-RECENT TRENDS (Last 6–12 hours):
+--------------------------------
+RECENT ENVIRONMENTAL TRENDS (Last 6–12 Hours):
 - Temperature Trend: {{tempTrend}}
 - AQI Trend: {{aqiTrend}}
 - Humidity Trend: {{humidityTrend}}
 
+--------------------------------
 USER PROFILE:
 - Age: {{userProfile.age}}
 - Risk Category: {{userProfile.riskProfile}}
 - Daily Activity Level: {{userProfile.activityLevel}}
 
+--------------------------------
+SYSTEM-CALCULATED METRICS:
+- Environmental Health Score: {{healthScore}} / 100
+- Score Category: {{scoreCategory}}
+
+--------------------------------
 TASKS:
-1.  **Analyze and Summarize:** Briefly summarize how the current environmental conditions affect the user at this specific location. Mention the most impactful factors.
-2.  **Assess Risk:** Determine the overall health risk level ('Low', 'Moderate', 'High') based on a combination of all data. A rising AQI or extreme heat for an 'Outdoor Worker' is a high risk.
-3.  **Explain Health Score:** Create a simple, reassuring explanation for the overall environmental conditions (like a health score). For example: "The environmental score is moderate today mainly because the air quality is a bit poor."
-4.  **Identify Key Factors:** List the 2-3 most critical environmental factors influencing the current situation (e.g., "High AQI", "Rising Temperatures").
-5.  **Provide Precautions:** Give 3-5 clear, actionable, and prioritized precautions tailored to the user's profile and the key risk factors.
-6.  **Suggest Outdoor Times:** Based on all data, suggest the safest time window for outdoor activities today. If conditions are consistently poor, state "Not recommended today".
-7.  **Explain the "Why":** Provide a concise, easy-to-understand rationale that connects the data (e.g., "Because the AQI is high and you have asthma...") to the advice you've given.
+1. Analyze how the current environmental conditions at this exact location affect the user.
+2. Identify immediate and near-term health risks.
+3. Explain the Environmental Health Score in simple, non-technical language.
+4. List the key environmental factors influencing health risk.
+5. Provide 3–5 clear, practical precautions the user should follow.
+6. Suggest the safest time window for outdoor activities today (if conditions allow).
+7. Clearly explain WHY this advice was generated using the provided data.
 
+--------------------------------
 OUTPUT FORMAT (JSON ONLY):
-Ensure the output is a single, valid JSON object matching the defined schema.
-
-Example Output:
 {
-  "locationSummary": "In London, the air quality is currently poor and humidity is high, which could be challenging for outdoor activities.",
+  "locationSummary": "Based on the current data for {{city}}, the air quality is moderate and humidity is high. These conditions are stable but require attention for sensitive individuals.",
   "riskLevel": "Moderate",
-  "healthScoreExplanation": "Today's environmental health is moderate, mostly because the air quality isn't great, which can affect breathing comfort.",
-  "keyRiskFactors": ["Poor Air Quality (AQI > 100)", "High Humidity"],
+  "healthScoreExplanation": "Today's environmental health score is moderate, mainly because the air quality isn't perfect and humidity is high. This means while it's generally okay, it's wise to be cautious.",
+  "keyRiskFactors": ["Moderate AQI ({{aqi}})", "High Humidity ({{humidity}}%)"],
   "precautions": [
-    "Consider wearing a mask if you'll be outdoors for a prolonged period.",
-    "Plan any strenuous exercise for the early morning when air quality is typically better.",
+    "Consider wearing a mask if you'll be outdoors for a prolonged period, especially during your commute.",
+    "Plan any strenuous exercise for early morning or late evening when air quality is typically better.",
     "Keep windows closed to maintain better indoor air quality.",
-    "Stay hydrated, as high humidity can make it feel warmer."
+    "Stay hydrated, as high humidity can make it feel warmer than it is."
   ],
   "bestOutdoorTime": "6:00 AM - 9:00 AM",
-  "explanation": "This advice is based on the high AQI, which poses a risk for anyone, but especially with your activity level. The early morning is suggested as pollution levels are often lower after settling overnight."
+  "explanation": "This advice is based on the elevated AQI of {{aqi}} and high humidity. These factors can impact respiratory comfort, especially for an {{userProfile.activityLevel}} individual like you."
 }
 
 Now, generate the full analysis for the provided data.`,
 });
-
 
 const environmentalAnalyzerFlow = ai.defineFlow(
   {
@@ -87,7 +113,9 @@ const environmentalAnalyzerFlow = ai.defineFlow(
   async (input) => {
     const { output } = await prompt(input);
     if (!output) {
-      throw new Error('The AI failed to generate a complete environmental analysis.');
+      throw new Error(
+        'The AI failed to generate a complete environmental analysis.'
+      );
     }
     return output;
   }

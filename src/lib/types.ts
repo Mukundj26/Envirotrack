@@ -12,16 +12,15 @@ export type HealthCondition = 'asthma' | 'allergies' | 'heart_condition';
 export type AgeGroup = 'child' | 'adult' | 'senior';
 export type ActivityLevel = 'sedentary' | 'moderate' | 'active';
 
-
 export interface UserProfile {
   ageGroup?: AgeGroup;
   healthConditions?: HealthCondition[];
   activityLevel?: ActivityLevel;
 }
 
-
 // Consolidated Environmental Analyzer
 export const EnvironmentalAnalyzerInputSchema = z.object({
+  userQuery: z.string().optional().describe("The user's natural language search query, if any."),
   city: z.string().describe('The city of the user.'),
   state: z.string().describe('The state or region of the user.'),
   country: z.string().describe('The country of the user.'),
@@ -35,10 +34,12 @@ export const EnvironmentalAnalyzerInputSchema = z.object({
   tempTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of temperature over the last 6-12 hours.'),
   aqiTrend: z.enum(['increasing', 'decreasing', 'stable']).describe('The trend of AQI over the last 6-12 hours.'),
   humidityTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of humidity over the last 6-12 hours.'),
+  healthScore: z.number().describe('The system-calculated environmental health score (0-100).'),
+  scoreCategory: z.enum(['Good', 'Moderate', 'Poor', 'Excellent', 'Unhealthy']).describe('The category of the health score.'),
   userProfile: z.object({
-      age: z.number().optional().describe('The age of the user.'),
-      riskProfile: z.enum(['Child', 'Elderly', 'Asthma Patient', 'Heart Patient', 'Outdoor Worker', 'Athlete', 'Normal Adult']).optional().describe('The user\'s risk category.'),
-      activityLevel: z.enum(['low', 'moderate', 'high']).optional().describe('The user\'s daily activity level.'),
+      age: z.number().describe('The age of the user.'),
+      riskProfile: z.enum(['Child', 'Elderly', 'Asthma Patient', 'Heart Patient', 'Outdoor Worker', 'Athlete', 'Normal Adult']).describe('The user\'s risk category.'),
+      activityLevel: z.enum(['sedentary', 'moderate', 'active']).describe('The user\'s daily activity level.'),
   }).describe('The user\'s health profile.')
 });
 export type EnvironmentalAnalyzerInput = z.infer<typeof EnvironmentalAnalyzerInputSchema>;
