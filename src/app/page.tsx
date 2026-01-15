@@ -19,6 +19,23 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
 
+const generateNewMockData = (): EnvironmentalData[] => {
+    return Array.from(
+      { length: 40 },
+      (_, i) => {
+        const date = new Date();
+        date.setMinutes(date.getMinutes() - (40 - i) * 15);
+        return {
+          timestamp: date.toISOString(),
+          aqi: 20 + Math.floor(Math.random() * 180),
+          humidity: 30 + Math.floor(Math.random() * 50),
+          moisture: 15 + Math.floor(Math.random() * 40),
+          temperature:
+            Math.round((5 + Math.random() * 25 + i * 0.05) * 10) / 10,
+        };
+      }
+    );
+}
 
 export default function Dashboard() {
   const [currentData, setCurrentData] = useState<EnvironmentalData | null>(null);
@@ -27,6 +44,7 @@ export default function Dashboard() {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [location, setLocation] = useState('San Francisco');
 
   const [userProfile, setUserProfile] = useState<UserProfile>({
     ageGroup: 'adult',
@@ -42,12 +60,13 @@ export default function Dashboard() {
     });
   }, []);
 
-  const handleFetchAnalysis = useCallback((query: string = '') => {
-    if (historicData.length > 1) {
+  const handleFetchAnalysis = useCallback((query: string = '', newLocation?: string, data?: EnvironmentalData[]) => {
+    const dataToAnalyze = data || historicData;
+    if (dataToAnalyze.length > 1) {
       startTransition(async () => {
         setError(null);
-        const healthScore = calculateHealthScore(historicData[historicData.length - 1].aqi, historicData[historicData.length - 1].temperature, historicData[historicData.length - 1].humidity);
-        const result = await getAnalysis(historicData, userProfile, healthScore, query);
+        const healthScore = calculateHealthScore(dataToAnalyze[dataToAnalyze.length - 1].aqi, dataToAnalyze[dataToAnalyze.length - 1].temperature, dataToAnalyze[dataToAnalyze.length - 1].humidity);
+        const result = await getAnalysis(dataToAnalyze, userProfile, healthScore, query, newLocation || location);
         if (result && 'error' in result) {
           setError(result.error);
           setAnalysis(null);
@@ -56,7 +75,7 @@ export default function Dashboard() {
         }
       });
     }
-  }, [historicData, userProfile]);
+  }, [historicData, userProfile, location]);
   
   useEffect(() => {
     // Set initial data on client-side to avoid hydration mismatch
@@ -94,8 +113,9 @@ export default function Dashboard() {
   
   // Refetch analysis when data or profile changes
   useEffect(() => {
-    handleFetchAnalysis(searchQuery);
-  }, [historicData, userProfile]);
+    // We don't want to re-run the search query analysis on every data tick
+    handleFetchAnalysis('', location);
+  }, [historicData, userProfile, location]);
 
   if (!currentData) {
     return (
@@ -114,7 +134,12 @@ export default function Dashboard() {
   
   const handleSearchSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    handleFetchAnalysis(searchQuery);
+    const newLocation = searchQuery.trim() || 'San Francisco';
+    setLocation(newLocation);
+    const newMockData = generateNewMockData();
+    setHistoricData(newMockData);
+    setCurrentData(newMockData[newMockData.length-1]);
+    handleFetchAnalysis(searchQuery, newLocation, newMockData);
   }
 
   return (
@@ -125,7 +150,7 @@ export default function Dashboard() {
       <main className="flex-grow p-4 md:p-6 lg:p-8">
         <div className="space-y-4 mb-8">
           <h2 className="text-3xl font-bold font-headline text-foreground">
-            Live Dashboard
+            Live Dashboard: {location}
           </h2>
           <p className="text-muted-foreground max-w-3xl">
             {analysis?.locationSummary || "Real-time environmental monitoring and AI-powered health advice."}
@@ -133,7 +158,7 @@ export default function Dashboard() {
            <form onSubmit={handleSearchSubmit} className="flex w-full max-w-xl items-center space-x-2">
               <Input
                 type="text"
-                placeholder="Ask a question about your environment (e.g., 'is it safe for a run?')"
+                placeholder="Enter a location or ask a question (e.g., 'is it safe for a run in London?')"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="flex-1"
@@ -158,7 +183,7 @@ export default function Dashboard() {
              <PredictiveAlertCard analysis={analysis} isLoading={isPending} />
            </div>
           <div className="lg:col-span-2 md:col-span-2 row-span-2">
-            <PrecautionAdvisorCard analysis={analysis} isLoading={isPending} onRefresh={() => handleFetchAnalysis(searchQuery)} />
+            <PrecautionAdvisorCard analysis={analysis} isLoading={isPending} onRefresh={() => handleFetchAnalysis(searchQuery, location, historicData)} />
           </div>
           <div className="lg:col-span-2 md:col-span-2 row-span-2">
             <DailyActionPlanCard analysis={analysis} isLoading={isPending} />

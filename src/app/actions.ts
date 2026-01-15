@@ -42,7 +42,7 @@ function mapHealthConditionsToRiskProfile(
 }
 
 
-export async function getAnalysis(historicData: EnvironmentalData[], userProfile: UserProfile, healthScore: number, userQuery: string) {
+export async function getAnalysis(historicData: EnvironmentalData[], userProfile: UserProfile, healthScore: number, userQuery: string, location: string) {
   if (historicData.length < 2) {
     return { error: 'Not enough data to make a prediction.' };
   }
@@ -55,7 +55,7 @@ export async function getAnalysis(historicData: EnvironmentalData[], userProfile
 
   const input: EnvironmentalAnalyzerInput = {
     userQuery,
-    city: 'San Francisco', // Placeholder
+    city: location,
     state: 'CA', // Placeholder
     country: 'USA', // Placeholder
     latitude: 37.7749, // Placeholder
