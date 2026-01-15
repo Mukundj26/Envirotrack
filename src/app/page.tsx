@@ -25,48 +25,80 @@ export default function Dashboard() {
     activityLevel: 'moderate',
   });
 
+  const updateData = (newDataPoint: EnvironmentalData) => {
+    setCurrentData(newDataPoint);
+    setHistoricData((prev) => {
+      const newHistory = [...prev, newDataPoint];
+      // Keep the history to a manageable size
+      if (newHistory.length > 50) {
+        return newHistory.slice(newHistory.length - 50);
+      }
+      return newHistory;
+    });
+  }
+
+  // This function simulates new sensor data.
+  const simulateSensorData = () => {
+    setCurrentData(prevData => {
+      if (!prevData) return null;
+      const newTimestamp = new Date();
+      const newDataPoint: EnvironmentalData = {
+        aqi: Math.max(
+          10,
+          Math.min(250, prevData.aqi + Math.floor(Math.random() * 11) - 5)
+        ),
+        humidity: Math.max(
+          20,
+          Math.min(90, prevData.humidity + Math.floor(Math.random() * 5) - 2)
+        ),
+        moisture: Math.max(
+          10,
+          Math.min(60, prevData.moisture + Math.floor(Math.random() * 5) - 2)
+        ),
+        temperature:
+          Math.round(
+            (prevData.temperature + (Math.random() * 1 - 0.5)) * 10
+          ) / 10,
+        timestamp: newTimestamp.toISOString(),
+      };
+      // We call updateData inside this function to ensure we're not dealing with stale state
+      updateData(newDataPoint);
+      return newDataPoint; // Return new data to update state
+    });
+  };
+
+  // This is a placeholder for fetching live data from a real API
+  const fetchLiveData = async () => {
+    console.log("Fetching from live API... (placeholder)");
+    // Example:
+    // try {
+    //   const response = await fetch('https://api.your-sensors.com/latest');
+    //   const liveData = await response.json();
+    //   const newDataPoint: EnvironmentalData = {
+    //      ...liveData,
+    //      timestamp: new Date().toISOString(),
+    //   };
+    //   updateData(newDataPoint);
+    // } catch (error) {
+    //   console.error("Failed to fetch live data:", error);
+    // }
+  };
+
+
   useEffect(() => {
     // Set initial data on client-side to avoid hydration mismatch
     if (!currentData) {
       setCurrentData(mockHistoricData[mockHistoricData.length - 1]);
     }
+    
+    const useLiveApi = process.env.NEXT_PUBLIC_USE_LIVE_API === 'true';
 
     const interval = setInterval(() => {
-      // We need to use a function with setCurrentData to get the latest state
-      setCurrentData(prevData => {
-        if (!prevData) return null;
-        
-        const newTimestamp = new Date();
-        const newDataPoint: EnvironmentalData = {
-          aqi: Math.max(
-            10,
-            Math.min(250, prevData.aqi + Math.floor(Math.random() * 11) - 5)
-          ),
-          humidity: Math.max(
-            20,
-            Math.min(90, prevData.humidity + Math.floor(Math.random() * 5) - 2)
-          ),
-          moisture: Math.max(
-            10,
-            Math.min(60, prevData.moisture + Math.floor(Math.random() * 5) - 2)
-          ),
-          temperature:
-            Math.round(
-              (prevData.temperature + (Math.random() * 1 - 0.5)) * 10
-            ) / 10,
-          timestamp: newTimestamp.toISOString(),
-        };
-
-        setHistoricData((prev) => {
-          const newHistory = [...prev, newDataPoint];
-          if (newHistory.length > 50) {
-            return newHistory.slice(newHistory.length - 50);
-          }
-          return newHistory;
-        });
-
-        return newDataPoint;
-      });
+      if (useLiveApi) {
+        fetchLiveData();
+      } else {
+        simulateSensorData();
+      }
     }, 5000);
 
     return () => clearInterval(interval);

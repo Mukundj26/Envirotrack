@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  env: {
+    NEXT_PUBLIC_USE_LIVE_API: process.env.USE_LIVE_API,
+  }
 };
 
 export default nextConfig;
