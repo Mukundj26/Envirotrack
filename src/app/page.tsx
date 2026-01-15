@@ -1,3 +1,4 @@
+
 'use client';
 import React, { useState, useEffect, useCallback, useTransition } from 'react';
 import { Header } from '@/components/header';
@@ -14,6 +15,9 @@ import { SettingsDialog } from '@/components/settings-dialog';
 import { HealthScoreCard } from '@/components/health-score-card';
 import { getAnalysis } from './actions';
 import { calculateHealthScore } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Search } from 'lucide-react';
 
 
 export default function Dashboard() {
@@ -22,6 +26,7 @@ export default function Dashboard() {
   const [analysis, setAnalysis] = useState<EnvironmentalAnalyzerOutput | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [userProfile, setUserProfile] = useState<UserProfile>({
     ageGroup: 'adult',
@@ -37,12 +42,12 @@ export default function Dashboard() {
     });
   }, []);
 
-  const handleFetchAnalysis = useCallback(() => {
+  const handleFetchAnalysis = useCallback((query: string = '') => {
     if (historicData.length > 1) {
       startTransition(async () => {
         setError(null);
         const healthScore = calculateHealthScore(historicData[historicData.length - 1].aqi, historicData[historicData.length - 1].temperature, historicData[historicData.length - 1].humidity);
-        const result = await getAnalysis(historicData, userProfile, healthScore, "");
+        const result = await getAnalysis(historicData, userProfile, healthScore, query);
         if (result && 'error' in result) {
           setError(result.error);
           setAnalysis(null);
@@ -89,8 +94,8 @@ export default function Dashboard() {
   
   // Refetch analysis when data or profile changes
   useEffect(() => {
-    handleFetchAnalysis();
-  }, [historicData, userProfile, handleFetchAnalysis]);
+    handleFetchAnalysis(searchQuery);
+  }, [historicData, userProfile]);
 
   if (!currentData) {
     return (
@@ -106,6 +111,11 @@ export default function Dashboard() {
       </div>
     );
   }
+  
+  const handleSearchSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    handleFetchAnalysis(searchQuery);
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground font-body">
@@ -113,13 +123,26 @@ export default function Dashboard() {
          <SettingsDialog profile={userProfile} onProfileChange={setUserProfile} />
       </Header>
       <main className="flex-grow p-4 md:p-6 lg:p-8">
-        <div className="space-y-2 mb-8">
+        <div className="space-y-4 mb-8">
           <h2 className="text-3xl font-bold font-headline text-foreground">
             Live Dashboard
           </h2>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground max-w-3xl">
             {analysis?.locationSummary || "Real-time environmental monitoring and AI-powered health advice."}
           </p>
+           <form onSubmit={handleSearchSubmit} className="flex w-full max-w-xl items-center space-x-2">
+              <Input
+                type="text"
+                placeholder="Ask a question about your environment (e.g., 'is it safe for a run?')"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1"
+              />
+              <Button type="submit" disabled={isPending}>
+                <Search className="mr-2 h-4 w-4" />
+                Analyze
+              </Button>
+            </form>
         </div>
         <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 auto-rows-max">
            <div className="lg:col-span-2 md:col-span-2 row-span-2">
@@ -135,7 +158,7 @@ export default function Dashboard() {
              <PredictiveAlertCard analysis={analysis} isLoading={isPending} />
            </div>
           <div className="lg:col-span-2 md:col-span-2 row-span-2">
-            <PrecautionAdvisorCard analysis={analysis} isLoading={isPending} onRefresh={handleFetchAnalysis} />
+            <PrecautionAdvisorCard analysis={analysis} isLoading={isPending} onRefresh={() => handleFetchAnalysis(searchQuery)} />
           </div>
           <div className="lg:col-span-2 md:col-span-2 row-span-2">
             <DailyActionPlanCard analysis={analysis} isLoading={isPending} />
@@ -151,3 +174,5 @@ export default function Dashboard() {
     </div>
   );
 }
+
+    

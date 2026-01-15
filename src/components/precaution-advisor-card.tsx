@@ -1,3 +1,4 @@
+
 'use client';
 import React from 'react';
 import {
@@ -8,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Bot, AlertTriangle, Loader2 } from 'lucide-react';
+import { Sparkles, Bot, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { EnvironmentalAnalyzerOutput } from '@/lib/types';
 
@@ -68,7 +69,7 @@ export function PrecautionAdvisorCard({
           {isLoading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
-            <Sparkles className="mr-2 h-4 w-4" />
+            <RefreshCw className="mr-2 h-4 w-4" />
           )}
           {isLoading ? 'Analyzing...' : 'Refresh Advice'}
         </Button>
@@ -76,3 +77,5 @@ export function PrecautionAdvisorCard({
     </Card>
   );
 }
+
+    
