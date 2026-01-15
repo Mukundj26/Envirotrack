@@ -22,8 +22,7 @@ const prompt = ai.definePrompt({
   name: 'predictiveAlertsPrompt',
   input: { schema: PredictiveAlertInputSchema },
   output: { schema: PredictiveAlertOutputSchema },
-  model: 'gemini-1.5-flash-latest',
-  prompt: `You are an AI system that predicts near-future environmental health risks.
+  prompt: `You are an AI system that predicts near-future environmental health risks based on sensor data trends.
 
 Recent Sensor Trends (Last 6 hours):
 - AQI Trend: {{aqiTrend}}
@@ -36,12 +35,12 @@ Current Values:
 - Humidity: {{humidity}}
 
 Instructions:
-1. Predict environmental conditions for the next 6–12 hours.
-2. Based on the temperature trend, predict the exact temperature for the next 6-12 hours.
-3. Identify possible health risks based on the trends and current data.
-4. Classify the risk as 'Low', 'Moderate', or 'High'.
-5. If the risk level is 'Moderate' or 'High', create a concise and actionable alert. If 'Low', provide a reassuring but brief message.
-6. Keep the alert concise and actionable.
+1. Analyze the trends and current values to predict environmental conditions for the next 6–12 hours.
+2. Based on the temperature trend and current temperature, predict the exact temperature for the next 6-12 hours. The output must be a number.
+3. Identify potential health risks.
+4. Classify the overall risk as 'Low', 'Moderate', or 'High'.
+5. If the risk level is 'Moderate' or 'High', create a concise, actionable alert message and a recommended action.
+6. If the risk is 'Low', provide a reassuring but brief message and a simple recommendation like "Enjoy your day".
 
 Example for rising AQI:
 {
@@ -70,6 +69,9 @@ const predictiveAlertsFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('The AI failed to generate a prediction.');
+    }
+    return output;
   }
 );

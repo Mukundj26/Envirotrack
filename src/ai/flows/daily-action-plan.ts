@@ -16,7 +16,6 @@ const prompt = ai.definePrompt({
   name: 'dailyActionPlanPrompt',
   input: { schema: DailyActionPlanInputSchema },
   output: { schema: DailyActionPlanOutputSchema },
-  model: 'gemini-1.5-flash-latest',
   prompt: `You are an AI that generates daily environmental action plans.
 
 Environmental Summary:
@@ -55,6 +54,9 @@ const dailyActionPlanFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('The AI failed to generate a daily action plan.');
+    }
+    return output;
   }
 );

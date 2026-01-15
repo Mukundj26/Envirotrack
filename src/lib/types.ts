@@ -28,7 +28,7 @@ export const PrecautionAdvisorInputSchema = z.object({
   timeOfDay: z.string().describe('The current time of day (e.g., "morning", "afternoon", "evening").'),
   userProfile: z.object({
     ageGroup: z.enum(['child', 'adult', 'senior']).optional().describe('The age group of the user.'),
-    healthConditions: z.array(z.enum(['asthma', 'allergies', 'heart_condition'])).optional().describe('A list of known health conditions.'),
+    healthConditions: z.string().optional().describe('A comma-separated string of known health conditions (e.g., "asthma, allergies").'),
     activityLevel: z.enum(['sedentary', 'moderate', 'active']).optional().describe('The typical activity level of the user.'),
   }).describe('The user\'s health profile.'),
   additionalFactors: z
@@ -48,9 +48,9 @@ export type PrecautionAdvisorOutput = z.infer<typeof PrecautionAdvisorOutputSche
 
 // Predictive Alerts
 export const PredictiveAlertInputSchema = z.object({
-  aqiTrend: z.string().describe('The trend of AQI over the last 6 hours (e.g., "rising", "falling", "stable").'),
-  temperatureTrend: z.string().describe('The trend of temperature over the last 6 hours.'),
-  humidityTrend: z.string().describe('The trend of humidity over the last 6 hours.'),
+  aqiTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of AQI over the last 6 hours (e.g., "rising", "falling", "stable").'),
+  temperatureTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of temperature over the last 6 hours.'),
+  humidityTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of humidity over the last 6 hours.'),
   aqi: z.number().describe('The current Air Quality Index.'),
   temperature: z.number().describe('The current temperature in Celsius.'),
   humidity: z.number().describe('The current humidity level (percentage).'),
@@ -60,9 +60,9 @@ export type PredictiveAlertInput = z.infer<typeof PredictiveAlertInputSchema>;
 
 export const PredictiveAlertOutputSchema = z.object({
   riskLevel: z.enum(['Low', 'Moderate', 'High']).describe('The predicted risk level for the next 6-12 hours.'),
-  alertMessage: z.string().describe('A short, human-readable alert message if the risk is Moderate or High.'),
+  alertMessage: z.string().describe('A short, human-readable alert message.'),
   recommendedAction: z.string().describe('A concise, actionable recommendation for the user based on the predicted risk.'),
-  predictedTemperature: z.number().optional().describe('The predicted temperature for the next 6-12 hours in Celsius.'),
+  predictedTemperature: z.number().describe('The predicted temperature for the next 6-12 hours in Celsius.'),
 });
 export type PredictiveAlertOutput = z.infer<typeof PredictiveAlertOutputSchema>;
 

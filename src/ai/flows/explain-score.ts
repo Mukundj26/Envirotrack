@@ -16,7 +16,6 @@ const prompt = ai.definePrompt({
   name: 'explainScorePrompt',
   input: { schema: ExplainScoreInputSchema },
   output: { schema: ExplainScoreOutputSchema },
-  model: 'gemini-1.5-flash-latest',
   prompt: `You are an AI explaining an environmental health score to a non-technical user.
 
 Inputs:
@@ -52,6 +51,9 @@ const explainScoreFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('The AI failed to generate a score explanation.');
+    }
+    return output;
   }
 );

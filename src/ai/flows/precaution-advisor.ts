@@ -12,7 +12,6 @@ import {
   type PrecautionAdvisorInput,
   type PrecautionAdvisorOutput
 } from '@/lib/types';
-import { z } from 'zod';
 
 export async function precautionAdvisor(input: PrecautionAdvisorInput): Promise<PrecautionAdvisorOutput> {
   return precautionAdvisorFlow(input);
@@ -20,35 +19,26 @@ export async function precautionAdvisor(input: PrecautionAdvisorInput): Promise<
 
 const prompt = ai.definePrompt({
   name: 'precautionAdvisorPrompt',
-  input: {schema: PrecautionAdvisorInputSchema.extend({
-      userProfile: PrecautionAdvisorInputSchema.shape.userProfile.extend({
-          healthConditions: z.string().optional(),
-      })
-  })},
+  input: {schema: PrecautionAdvisorInputSchema},
   output: {schema: PrecautionAdvisorOutputSchema},
-  model: 'gemini-1.5-flash-latest',
-  prompt: `You are EnviroTrack, an AI environmental health advisor.
-
-Your task:
-Generate personalized health advice based on environmental conditions and user profile.
+  prompt: `You are EnviroTrack, an AI environmental health advisor. Your task is to generate personalized health advice based on the provided environmental conditions and user profile.
 
 User Profile:
 - Age Group: {{userProfile.ageGroup}}
-- Health Conditions: {{#if userProfile.healthConditions}}{{userProfile.healthConditions}}{{else}}None{{/if}}
+- Health Conditions: {{userProfile.healthConditions}}
 - Activity Level: {{userProfile.activityLevel}}
 
 Environmental Data (Live):
 - Air Quality Index (AQI): {{airQualityIndex}}
 - Temperature (°C): {{temperature}}
 - Humidity (%): {{humidity}}
-- Soil/Moisture Level (%): {{moisture}}
 - Time of Day: {{timeOfDay}}
 {{#if additionalFactors}}
 - Additional Factors: {{{additionalFactors}}}
 {{/if}}
 
 Instructions:
-1. Adapt advice to the user's health conditions. For example, if a user has asthma, advice should be more cautious.
+1. Adapt advice to the user's health conditions. If a user has asthma, advice should be more cautious.
 2. If AQI > 150, include specific safety precautions for everyone, and heightened precautions for users with health conditions.
 3. Keep the tone calm, supportive, and non-alarming.
 4. Provide 3-5 clear, actionable steps in the 'advice' array.
@@ -75,7 +65,7 @@ const precautionAdvisorFlow = ai.defineFlow(
     inputSchema: PrecautionAdvisorInputSchema,
     outputSchema: PrecautionAdvisorOutputSchema,
   },
-  async input => {
+  async (input) => {
     // Convert healthConditions array to a comma-separated string for the prompt
     const healthConditionsString = input.userProfile.healthConditions?.join(', ') || 'None';
 
@@ -88,6 +78,9 @@ const precautionAdvisorFlow = ai.defineFlow(
     };
 
     const {output} = await prompt(promptInput);
-    return output!;
+    if (!output) {
+      throw new Error('The AI failed to generate precautions.');
+    }
+    return output;
   }
 );
