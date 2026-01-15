@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState, useTransition } from 'react';
+import React, { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -18,13 +18,14 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Shield, Sparkles, Lightbulb, Info, CheckCircle } from 'lucide-react';
+import { Shield, Sparkles, Lightbulb, Info, CheckCircle, AlertTriangle } from 'lucide-react';
 import { calculateHealthScore } from '@/lib/utils';
-import type { EnvironmentalData, ExplainScoreOutput } from '@/lib/types';
-import { explainScore } from '@/app/actions';
+import type { EnvironmentalData, EnvironmentalAnalyzerOutput } from '@/lib/types';
 
 interface HealthScoreCardProps {
   currentData: EnvironmentalData;
+  analysis: EnvironmentalAnalyzerOutput | null;
+  isLoading: boolean;
 }
 
 const getScoreColor = (score: number) => {
@@ -43,37 +44,14 @@ const getScoreDescription = (score: number) => {
   return 'Unhealthy';
 };
 
-export function HealthScoreCard({ currentData }: HealthScoreCardProps) {
+export function HealthScoreCard({ currentData, analysis, isLoading }: HealthScoreCardProps) {
   const score = calculateHealthScore(
     currentData.aqi,
     currentData.temperature,
     currentData.humidity
   );
 
-  const [isPending, startTransition] = useTransition();
-  const [explanation, setExplanation] = useState<ExplainScoreOutput | null>(null);
-  const [error, setError] = useState('');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  const handleExplain = () => {
-    startTransition(async () => {
-      setError('');
-      setExplanation(null);
-      const result = await explainScore({
-        score,
-        aqi: currentData.aqi,
-        temperature: currentData.temperature,
-        humidity: currentData.humidity,
-      });
-
-      if (result.error) {
-        setError(result.error);
-        setExplanation(null);
-      } else if ('scoreMeaning' in result) {
-        setExplanation(result);
-      }
-    });
-  };
   
   const scoreColor = getScoreColor(score);
   const description = getScoreDescription(score);
@@ -117,7 +95,7 @@ export function HealthScoreCard({ currentData }: HealthScoreCardProps) {
         
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button variant="ghost" size="sm" onClick={handleExplain}>
+            <Button variant="ghost" size="sm">
               <Sparkles className="mr-2 h-4 w-4" />
               Why this score?
             </Button>
@@ -129,30 +107,30 @@ export function HealthScoreCard({ currentData }: HealthScoreCardProps) {
                 Here's a simple breakdown of your current score of {score}.
               </DialogDescription>
             </DialogHeader>
-            {(isPending || (!explanation && !error)) && (
+            {(isLoading && !analysis) ? (
                 <div className="space-y-4 py-4">
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-3/4" />
                    <Skeleton className="h-4 w-5/6" />
                 </div>
-            )}
-            {error && <p className="text-destructive text-sm">{error}</p>}
-            {explanation && (
+            ) : analysis ? (
               <div className="space-y-4 pt-2">
                  <div>
-                    <p className="font-semibold text-lg">{explanation.scoreMeaning}</p>
+                    <p className="font-semibold text-lg">{analysis.healthScoreExplanation}</p>
                  </div>
                  <div>
-                    <h4 className="font-semibold flex items-center gap-2 mb-2"><CheckCircle className="h-5 w-5 text-green-500" /> Key Factors</h4>
+                    <h4 className="font-semibold flex items-center gap-2 mb-2"><AlertTriangle className="h-5 w-5 text-yellow-500" /> Key Risk Factors</h4>
                     <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                        {explanation.keyFactors.map((factor, index) => <li key={index}>{factor}</li>)}
+                        {analysis.keyRiskFactors.map((factor, index) => <li key={index}>{factor}</li>)}
                     </ul>
                  </div>
                  <div>
-                    <h4 className="font-semibold flex items-center gap-2 mb-2"><Lightbulb className="h-5 w-5 text-yellow-500" /> Improvement Tip</h4>
-                    <p className="text-muted-foreground">{explanation.tip}</p>
+                    <h4 className="font-semibold flex items-center gap-2 mb-2"><CheckCircle className="h-5 w-5 text-green-500" /> Recommendations</h4>
+                    <p className="text-muted-foreground">{analysis.precautions[0]}</p>
                  </div>
               </div>
+            ) : (
+              <p className="text-destructive text-sm">Could not load explanation.</p>
             )}
           </DialogContent>
         </Dialog>

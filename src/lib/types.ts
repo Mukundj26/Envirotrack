@@ -19,86 +19,38 @@ export interface UserProfile {
   activityLevel?: ActivityLevel;
 }
 
-// Precaution Advisor
-export const PrecautionAdvisorInputSchema = z.object({
-  airQualityIndex: z.number().describe('The current air quality index (AQI).'),
-  humidity: z.number().describe('The current humidity level (percentage).'),
-  moisture: z.number().describe('The current moisture level (percentage).'),
+
+// Consolidated Environmental Analyzer
+export const EnvironmentalAnalyzerInputSchema = z.object({
+  city: z.string().describe('The city of the user.'),
+  state: z.string().describe('The state or region of the user.'),
+  country: z.string().describe('The country of the user.'),
+  latitude: z.number().describe('The latitude of the user.'),
+  longitude: z.number().describe('The longitude of the user.'),
+  aqi: z.number().describe('The current Air Quality Index.'),
   temperature: z.number().describe('The current temperature in Celsius.'),
-  timeOfDay: z.string().describe('The current time of day (e.g., "morning", "afternoon", "evening").'),
+  humidity: z.number().describe('The current humidity level (percentage).'),
+  moisture: z.number().describe('The current soil moisture level (percentage).'),
+  weatherCondition: z.string().describe('The current weather condition (e.g., "Sunny", "Cloudy").'),
+  tempTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of temperature over the last 6-12 hours.'),
+  aqiTrend: z.enum(['increasing', 'decreasing', 'stable']).describe('The trend of AQI over the last 6-12 hours.'),
+  humidityTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of humidity over the last 6-12 hours.'),
   userProfile: z.object({
-    ageGroup: z.enum(['child', 'adult', 'senior']).optional().describe('The age group of the user.'),
-    healthConditions: z.string().optional().describe('A comma-separated string of known health conditions (e.g., "asthma, allergies").'),
-    activityLevel: z.enum(['sedentary', 'moderate', 'active']).optional().describe('The typical activity level of the user.'),
-  }).describe('The user\'s health profile.'),
-  additionalFactors: z
-    .string()
-    .optional()
-    .describe('Any additional environmental factors to consider.'),
+      age: z.number().optional().describe('The age of the user.'),
+      riskProfile: z.enum(['Child', 'Elderly', 'Asthma Patient', 'Heart Patient', 'Outdoor Worker', 'Athlete', 'Normal Adult']).optional().describe('The user\'s risk category.'),
+      activityLevel: z.enum(['low', 'moderate', 'high']).optional().describe('The user\'s daily activity level.'),
+  }).describe('The user\'s health profile.')
 });
+export type EnvironmentalAnalyzerInput = z.infer<typeof EnvironmentalAnalyzerInputSchema>;
 
-export type PrecautionAdvisorInput = z.infer<typeof PrecautionAdvisorInputSchema>;
 
-export const PrecautionAdvisorOutputSchema = z.object({
-  summary: z.string().describe('Short health summary in 1 sentence'),
-  advice: z.array(z.string()).describe('A list of actionable advice points.'),
+export const EnvironmentalAnalyzerOutputSchema = z.object({
+  locationSummary: z.string().describe("A brief summary of the environmental conditions at the user's location."),
+  riskLevel: z.enum(['Low', 'Moderate', 'High']).describe("The overall immediate or upcoming health risk level."),
+  healthScoreExplanation: z.string().describe("A simple, non-technical explanation of what the environmental health score means for the user."),
+  keyRiskFactors: z.array(z.string()).describe("A list of the main factors currently posing a risk (e.g., 'High AQI', 'Extreme Heat')."),
+  precautions: z.array(z.string()).describe("A list of 3-5 clear, actionable precautions the user should take."),
+  bestOutdoorTime: z.string().describe("The safest or most pleasant time window for outdoor activities today (e.g., '6 AM - 9 AM'). Can be 'Not recommended' if conditions are poor all day."),
+  explanation: z.string().describe("A short explanation of WHY this specific advice was generated, linking the data to the recommendations.")
 });
-export type PrecautionAdvisorOutput = z.infer<typeof PrecautionAdvisorOutputSchema>;
-
-
-// Predictive Alerts
-export const PredictiveAlertInputSchema = z.object({
-  aqiTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of AQI over the last 6 hours (e.g., "rising", "falling", "stable").'),
-  temperatureTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of temperature over the last 6 hours.'),
-  humidityTrend: z.enum(['rising', 'falling', 'stable']).describe('The trend of humidity over the last 6 hours.'),
-  aqi: z.number().describe('The current Air Quality Index.'),
-  temperature: z.number().describe('The current temperature in Celsius.'),
-  humidity: z.number().describe('The current humidity level (percentage).'),
-});
-
-export type PredictiveAlertInput = z.infer<typeof PredictiveAlertInputSchema>;
-
-export const PredictiveAlertOutputSchema = z.object({
-  riskLevel: z.enum(['Low', 'Moderate', 'High']).describe('The predicted risk level for the next 6-12 hours.'),
-  alertMessage: z.string().describe('A short, human-readable alert message.'),
-  recommendedAction: z.string().describe('A concise, actionable recommendation for the user based on the predicted risk.'),
-  predictedTemperature: z.number().describe('The predicted temperature for the next 6-12 hours in Celsius.'),
-});
-export type PredictiveAlertOutput = z.infer<typeof PredictiveAlertOutputSchema>;
-
-
-// Daily Action Plan
-export const DailyActionPlanInputSchema = z.object({
-  aqi: z.number().describe('The current average Air Quality Index for the day.'),
-  tempMin: z.number().describe('The minimum forecasted temperature for the day in Celsius.'),
-  tempMax: z.number().describe('The maximum forecasted temperature for the day in Celsius.'),
-  humidityMin: z.number().describe('The minimum forecasted humidity for the day (percentage).'),
-  humidityMax: z.number().describe('The maximum forecasted humidity for the day (percentage).'),
-  activityLevel: z.enum(['sedentary', 'moderate', 'active']).describe('The user\'s general activity level.'),
-});
-
-export type DailyActionPlanInput = z.infer<typeof DailyActionPlanInputSchema>;
-
-export const DailyActionPlanOutputSchema = z.object({
-  bestTimeOutside: z.string().describe('The ideal time range for the user to be outside (e.g., "6:30 AM - 8:00 AM").'),
-  avoidTimeOutside: z.string().describe('The time range the user should avoid being outside (e.g., "2:00 PM - 5:00 PM").'),
-  dailyChecklist: z.array(z.string()).describe('A short list of 2-4 actionable checklist items for the day.'),
-});
-export type DailyActionPlanOutput = z.infer<typeof DailyActionPlanOutputSchema>;
-
-
-// Explain Score
-export const ExplainScoreInputSchema = z.object({
-  score: z.number().describe('The Environmental Health Score (0-100).'),
-  aqi: z.number().describe('The current Air Quality Index.'),
-  temperature: z.number().describe('The current temperature in Celsius.'),
-  humidity: z.number().describe('The current humidity level (percentage).'),
-});
-export type ExplainScoreInput = z.infer<typeof ExplainScoreInputSchema>;
-
-export const ExplainScoreOutputSchema = z.object({
-  scoreMeaning: z.string().describe("An explanation of what the score means in simple terms."),
-  keyFactors: z.array(z.string()).describe("The main factors that influenced the current score."),
-  tip: z.string().describe("One simple, actionable tip for improvement or precaution."),
-});
-export type ExplainScoreOutput = z.infer<typeof ExplainScoreOutputSchema>;
+export type EnvironmentalAnalyzerOutput = z.infer<typeof EnvironmentalAnalyzerOutputSchema>;

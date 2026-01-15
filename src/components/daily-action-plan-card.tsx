@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useTransition, useEffect } from 'react';
+import React from 'react';
 import {
   Card,
   CardContent,
@@ -8,43 +8,19 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getActionPlan } from '@/app/actions';
-import type { EnvironmentalData, UserProfile } from '@/lib/types';
+import type { EnvironmentalAnalyzerOutput } from '@/lib/types';
 import { Check, Sunrise, Sunset, ListChecks, AlertTriangle } from 'lucide-react';
 
 interface DailyActionPlanCardProps {
-  historicData: EnvironmentalData[];
-  userProfile: UserProfile;
+  analysis: EnvironmentalAnalyzerOutput | null;
+  isLoading: boolean;
 }
 
-type ActionPlan = {
-  bestTimeOutside: string;
-  avoidTimeOutside: string;
-  dailyChecklist: string[];
-};
-
-export function DailyActionPlanCard({ historicData, userProfile }: DailyActionPlanCardProps) {
-  const [isPending, startTransition] = useTransition();
-  const [plan, setPlan] = useState<ActionPlan | null>(null);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (historicData.length > 1) {
-      startTransition(async () => {
-        setError('');
-        const result = await getActionPlan(historicData, userProfile);
-        if ('error' in result) {
-          setError(result.error);
-          setPlan(null);
-        } else if (result) {
-          setPlan(result);
-        }
-      });
-    }
-  }, [historicData, userProfile]);
+export function DailyActionPlanCard({ analysis, isLoading }: DailyActionPlanCardProps) {
+  const hasPlan = analysis && analysis.bestOutdoorTime;
 
   const renderContent = () => {
-    if (isPending && !plan) {
+    if (isLoading && !hasPlan) {
       return (
         <div className="space-y-4 p-4">
           <Skeleton className="h-6 w-3/4" />
@@ -54,17 +30,8 @@ export function DailyActionPlanCard({ historicData, userProfile }: DailyActionPl
         </div>
       );
     }
-
-    if (error) {
-      return (
-        <div className="text-sm text-destructive flex items-center gap-2 p-3 rounded-md bg-destructive/10">
-          <AlertTriangle className="h-4 w-4" />
-          <p>{error}</p>
-        </div>
-      );
-    }
     
-    if (!plan) {
+    if (!analysis || !hasPlan) {
       return (
         <div className="text-center text-muted-foreground p-4">
           <p>Generating your daily plan...</p>
@@ -79,21 +46,21 @@ export function DailyActionPlanCard({ historicData, userProfile }: DailyActionPl
                 <Sunrise className="h-6 w-6 text-green-500"/>
                 <div>
                     <p className="text-xs text-muted-foreground">Best time to be outside</p>
-                    <p className="font-semibold">{plan.bestTimeOutside}</p>
+                    <p className="font-semibold">{analysis.bestOutdoorTime}</p>
                 </div>
             </div>
             <div className="flex-1 p-3 bg-muted rounded-lg flex items-center gap-3">
                 <Sunset className="h-6 w-6 text-orange-500"/>
                 <div>
-                    <p className="text-xs text-muted-foreground">Avoid being outside</p>
-                    <p className="font-semibold">{plan.avoidTimeOutside}</p>
+                    <p className="text-xs text-muted-foreground">Key Risk Factor</p>
+                    <p className="font-semibold">{analysis.keyRiskFactors[0] || 'None'}</p>
                 </div>
             </div>
         </div>
         <div>
           <h4 className="font-semibold mb-2 flex items-center gap-2"><ListChecks className="h-5 w-5 text-primary"/> Your Checklist</h4>
           <ul className="space-y-2">
-            {plan.dailyChecklist.map((item, index) => (
+            {analysis.precautions.slice(0, 3).map((item, index) => (
               <li key={index} className="flex items-start gap-3 text-sm">
                 <Check className="h-4 w-4 mt-0.5 text-primary shrink-0" />
                 <span className="text-muted-foreground">{item}</span>

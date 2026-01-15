@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useTransition, useEffect } from 'react';
+import React from 'react';
 import {
   Card,
   CardContent,
@@ -8,13 +8,13 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getPrediction } from '@/app/actions';
-import type { EnvironmentalData } from '@/lib/types';
-import { AlertTriangle, CheckCircle, Clock, TrendingUp, Thermometer } from 'lucide-react';
+import type { EnvironmentalAnalyzerOutput } from '@/lib/types';
+import { AlertTriangle, CheckCircle, Clock, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PredictiveAlertCardProps {
-  historicData: EnvironmentalData[];
+  analysis: EnvironmentalAnalyzerOutput | null;
+  isLoading: boolean;
 }
 
 type RiskLevel = 'Low' | 'Moderate' | 'High';
@@ -40,33 +40,10 @@ const riskLevelConfig = {
   },
 };
 
-export function PredictiveAlertCard({ historicData }: PredictiveAlertCardProps) {
-  const [isPending, startTransition] = useTransition();
-  const [prediction, setPrediction] = useState<{
-    riskLevel: RiskLevel;
-    alertMessage: string;
-    recommendedAction: string;
-    predictedTemperature?: number;
-  } | null>(null);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (historicData.length > 1) {
-      startTransition(async () => {
-        setError('');
-        const result = await getPrediction(historicData);
-        if ('error' in result) {
-          setError(result.error);
-          setPrediction(null);
-        } else if (result) {
-          setPrediction(result);
-        }
-      });
-    }
-  }, [historicData]);
+export function PredictiveAlertCard({ analysis, isLoading }: PredictiveAlertCardProps) {
 
   const renderContent = () => {
-    if (isPending && !prediction) {
+    if (isLoading && !analysis) {
       return (
         <div className="space-y-3 p-4">
           <Skeleton className="h-8 w-1/2" />
@@ -75,25 +52,21 @@ export function PredictiveAlertCard({ historicData }: PredictiveAlertCardProps) 
         </div>
       );
     }
-
-    if (error) {
-      return <p className="text-sm text-destructive p-4">{error}</p>;
-    }
     
-    const effectiveRisk = prediction?.riskLevel || 'Low';
+    const effectiveRisk = analysis?.riskLevel || 'Low';
     const config = riskLevelConfig[effectiveRisk];
     const Icon = config.icon;
 
     return (
-      <div className={cn("flex items-start gap-4 p-4 rounded-lg h-full", prediction && prediction.riskLevel !== 'Low' && config.bgClassName)}>
+      <div className={cn("flex items-start gap-4 p-4 rounded-lg h-full", effectiveRisk !== 'Low' && config.bgClassName)}>
         <div className="flex-1">
-          {prediction && prediction.riskLevel !== 'Low' ? (
+          {analysis && effectiveRisk !== 'Low' ? (
              <>
                 <div className="flex items-center gap-2">
                    <Icon className={cn("h-6 w-6 shrink-0", config.className)} />
-                   <p className={cn("font-bold", config.className)}>{config.title}: {prediction.alertMessage}</p>
+                   <p className={cn("font-bold", config.className)}>{config.title}: {analysis.keyRiskFactors.join(', ')}</p>
                 </div>
-                <p className="text-sm text-muted-foreground mt-2">{prediction.recommendedAction}</p>
+                <p className="text-sm text-muted-foreground mt-2">{analysis.explanation}</p>
              </>
           ) : (
             <div className="flex items-center gap-3">
@@ -107,15 +80,6 @@ export function PredictiveAlertCard({ historicData }: PredictiveAlertCardProps) 
             </div>
           )}
         </div>
-        {prediction?.predictedTemperature !== undefined && (
-          <div className="flex flex-col items-center justify-center text-center border-l pl-4">
-             <p className="text-xs text-muted-foreground">Forecast</p>
-             <p className="text-3xl font-bold flex items-start">
-               {prediction.predictedTemperature.toFixed(1)}
-               <span className="text-lg font-medium text-muted-foreground">°C</span>
-             </p>
-          </div>
-        )}
       </div>
     );
   };
@@ -125,9 +89,9 @@ export function PredictiveAlertCard({ historicData }: PredictiveAlertCardProps) 
       <CardHeader>
         <div className="flex items-center gap-2">
           <Clock className="h-5 w-5" />
-          <CardTitle>Predictive Alert</CardTitle>
+          <CardTitle>AI Risk Analysis</CardTitle>
         </div>
-        <CardDescription>AI-powered forecast for the next 6-12 hours.</CardDescription>
+        <CardDescription>AI-powered analysis of health risks.</CardDescription>
       </CardHeader>
       <CardContent>
         {renderContent()}
