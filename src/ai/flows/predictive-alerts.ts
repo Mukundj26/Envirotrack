@@ -36,23 +36,26 @@ Current Values:
 
 Instructions:
 1. Predict environmental conditions for the next 6–12 hours.
-2. Identify possible health risks based on the trends and current data.
-3. Classify the risk as 'Low', 'Moderate', or 'High'.
-4. If the risk level is 'Moderate' or 'High', create a concise and actionable alert. If 'Low', provide a reassuring but brief message.
-5. Keep the alert concise and actionable.
+2. Based on the temperature trend, predict the exact temperature for the next 6-12 hours.
+3. Identify possible health risks based on the trends and current data.
+4. Classify the risk as 'Low', 'Moderate', or 'High'.
+5. If the risk level is 'Moderate' or 'High', create a concise and actionable alert. If 'Low', provide a reassuring but brief message.
+6. Keep the alert concise and actionable.
 
 Example for rising AQI:
 {
   "riskLevel": "Moderate",
   "alertMessage": "AQI is expected to worsen in the next few hours.",
-  "recommendedAction": "Consider planning outdoor activities for later or moving them indoors."
+  "recommendedAction": "Consider planning outdoor activities for later or moving them indoors.",
+  "predictedTemperature": 28.5
 }
 
 Example for low risk:
 {
   "riskLevel": "Low",
   "alertMessage": "Conditions look stable and safe for the near future.",
-  "recommendedAction": "Enjoy your day, no special precautions needed."
+  "recommendedAction": "Enjoy your day, no special precautions needed.",
+  "predictedTemperature": 22.0
 }
 
 Now, generate the prediction for the given data.`,

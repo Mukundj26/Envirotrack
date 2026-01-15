@@ -67,6 +67,7 @@ export const PredictiveAlertOutputSchema = z.object({
   riskLevel: z.enum(['Low', 'Moderate', 'High']).describe('The predicted risk level for the next 6-12 hours.'),
   alertMessage: z.string().describe('A short, human-readable alert message if the risk is Moderate or High.'),
   recommendedAction: z.string().describe('A concise, actionable recommendation for the user based on the predicted risk.'),
+  predictedTemperature: z.number().optional().describe('The predicted temperature for the next 6-12 hours in Celsius.'),
 });
 export type PredictiveAlertOutput = z.infer<typeof PredictiveAlertOutputSchema>;
 
