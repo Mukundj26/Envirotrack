@@ -20,18 +20,10 @@ export async function precautionAdvisor(input: PrecautionAdvisorInput): Promise<
 
 const prompt = ai.definePrompt({
   name: 'precautionAdvisorPrompt',
-  input: {schema: z.object({
-    airQualityIndex: z.number(),
-    humidity: z.number(),
-    moisture: z.number(),
-    temperature: z.number(),
-    timeOfDay: z.string(),
-    userProfile: z.object({
-      ageGroup: z.string().optional(),
-      healthConditions: z.string().optional(), // Expect a string here
-      activityLevel: z.string().optional(),
-    }),
-    additionalFactors: z.string().optional(),
+  input: {schema: PrecautionAdvisorInputSchema.extend({
+      userProfile: PrecautionAdvisorInputSchema.shape.userProfile.extend({
+          healthConditions: z.string().optional(),
+      })
   })},
   output: {schema: PrecautionAdvisorOutputSchema},
   prompt: `You are EnviroTrack, an AI environmental health advisor.

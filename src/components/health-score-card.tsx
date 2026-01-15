@@ -58,7 +58,6 @@ export function HealthScoreCard({ currentData }: HealthScoreCardProps) {
   const handleExplain = () => {
     startTransition(async () => {
       setError('');
-      setExplanation(null);
       const result = await explainScore({
         score,
         aqi: currentData.aqi,
@@ -68,6 +67,7 @@ export function HealthScoreCard({ currentData }: HealthScoreCardProps) {
 
       if (result.error) {
         setError(result.error);
+        setExplanation(null);
       } else {
         setExplanation(result);
       }
@@ -128,7 +128,7 @@ export function HealthScoreCard({ currentData }: HealthScoreCardProps) {
                 Here's a simple breakdown of your current score of {score}.
               </DialogDescription>
             </DialogHeader>
-            {isPending && (
+            {(isPending || (!explanation && !error)) && (
                 <div className="space-y-4 py-4">
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-3/4" />
