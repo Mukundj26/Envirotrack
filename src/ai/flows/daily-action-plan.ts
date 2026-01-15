@@ -16,6 +16,7 @@ const prompt = ai.definePrompt({
   name: 'dailyActionPlanPrompt',
   input: { schema: DailyActionPlanInputSchema },
   output: { schema: DailyActionPlanOutputSchema },
+  model: 'gemini-1.5-flash-latest',
   prompt: `You are an AI that generates daily environmental action plans.
 
 Environmental Summary:

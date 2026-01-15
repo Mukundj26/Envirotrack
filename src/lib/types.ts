@@ -10,12 +10,7 @@ export interface EnvironmentalData {
 
 export type HealthCondition = 'asthma' | 'allergies' | 'heart_condition';
 export type AgeGroup = 'child' | 'adult' | 'senior';
-
-export enum ActivityLevel {
-  Sedentary = 'sedentary',
-  Moderate = 'moderate',
-  Active = 'active',
-}
+export type ActivityLevel = 'sedentary' | 'moderate' | 'active';
 
 
 export interface UserProfile {
@@ -79,7 +74,7 @@ export const DailyActionPlanInputSchema = z.object({
   tempMax: z.number().describe('The maximum forecasted temperature for the day in Celsius.'),
   humidityMin: z.number().describe('The minimum forecasted humidity for the day (percentage).'),
   humidityMax: z.number().describe('The maximum forecasted humidity for the day (percentage).'),
-  activityLevel: z.nativeEnum(ActivityLevel).describe('The user\'s general activity level.'),
+  activityLevel: z.enum(['sedentary', 'moderate', 'active']).describe('The user\'s general activity level.'),
 });
 
 export type DailyActionPlanInput = z.infer<typeof DailyActionPlanInputSchema>;

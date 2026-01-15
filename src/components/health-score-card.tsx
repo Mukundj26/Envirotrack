@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Shield, Sparkles, Lightbulb, Info, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Shield, Sparkles, Lightbulb, Info, CheckCircle } from 'lucide-react';
 import { calculateHealthScore } from '@/lib/utils';
 import type { EnvironmentalData, ExplainScoreOutput } from '@/lib/types';
 import { explainScore } from '@/app/actions';
@@ -58,6 +58,7 @@ export function HealthScoreCard({ currentData }: HealthScoreCardProps) {
   const handleExplain = () => {
     startTransition(async () => {
       setError('');
+      setExplanation(null);
       const result = await explainScore({
         score,
         aqi: currentData.aqi,
@@ -68,7 +69,7 @@ export function HealthScoreCard({ currentData }: HealthScoreCardProps) {
       if (result.error) {
         setError(result.error);
         setExplanation(null);
-      } else {
+      } else if ('scoreMeaning' in result) {
         setExplanation(result);
       }
     });

@@ -26,6 +26,7 @@ const prompt = ai.definePrompt({
       })
   })},
   output: {schema: PrecautionAdvisorOutputSchema},
+  model: 'gemini-1.5-flash-latest',
   prompt: `You are EnviroTrack, an AI environmental health advisor.
 
 Your task:

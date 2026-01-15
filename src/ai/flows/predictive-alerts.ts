@@ -22,6 +22,7 @@ const prompt = ai.definePrompt({
   name: 'predictiveAlertsPrompt',
   input: { schema: PredictiveAlertInputSchema },
   output: { schema: PredictiveAlertOutputSchema },
+  model: 'gemini-1.5-flash-latest',
   prompt: `You are an AI system that predicts near-future environmental health risks.
 
 Recent Sensor Trends (Last 6 hours):

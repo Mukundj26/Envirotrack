@@ -16,6 +16,7 @@ const prompt = ai.definePrompt({
   name: 'explainScorePrompt',
   input: { schema: ExplainScoreInputSchema },
   output: { schema: ExplainScoreOutputSchema },
+  model: 'gemini-1.5-flash-latest',
   prompt: `You are an AI explaining an environmental health score to a non-technical user.
 
 Inputs:
